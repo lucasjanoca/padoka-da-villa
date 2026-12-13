@@ -20,7 +20,9 @@ for(const page of pages){
   const styleDirective=(policy.match(/(?:^|;\s*)style-src\s+([^;]+)/)||[])[1]||'';
   const imgDirective=(policy.match(/(?:^|;\s*)img-src\s+([^;]+)/)||[])[1]||'';
   if(scriptDirective.includes("'unsafe-inline'"))fail(page+': script-src ainda permite unsafe-inline');
-  if(/https?:\/\//i.test(scriptDirective))fail(page+': script-src ainda permite origem remota');
+  const remoteScripts=scriptDirective.split(/\s+/).filter(x=>/^https?:\/\//i.test(x));
+  if(remoteScripts.some(x=>page!=='pagamento.html'||x!=='https://challenges.cloudflare.com'))fail(page+': script-src permite origem remota não autorizada');
+  if(page==='pagamento.html'&&(!remoteScripts.includes('https://challenges.cloudflare.com')||!policy.includes('frame-src https://challenges.cloudflare.com;')))fail(page+': integração Turnstile não autorizada na CSP');
   if(/(?:^|\s)https:(?:\s|$)/.test(imgDirective))fail(page+': img-src ainda permite qualquer origem HTTPS');
   if(remoteImagePages.has(page) && !imgDirective.includes('https://images.unsplash.com'))fail(page+': allowlist de imagem esperada ausente');
   if(styleDirective.includes("'unsafe-inline'"))fail(page+': style-src ainda permite unsafe-inline');
@@ -57,7 +59,7 @@ const headers=fs.readFileSync('_headers','utf8');
 const headerScript=(headers.match(/script-src\s+([^;]+)/)||[])[1]||'';
 const headerStyle=(headers.match(/style-src\s+([^;]+)/)||[])[1]||'';
 if(headerScript.includes("'unsafe-inline'"))fail('_headers: script-src ainda permite unsafe-inline');
-if(/https?:\/\//i.test(headerScript))fail('_headers: script-src ainda permite origem remota');
+if(headerScript.split(/\s+/).filter(x=>/^https?:\/\//i.test(x)).some(x=>x!=='https://challenges.cloudflare.com'))fail('_headers: script-src permite origem remota não autorizada');
 if(headerStyle.includes("'unsafe-inline'"))fail('_headers: style-src ainda permite unsafe-inline');
 if(!/style-src-attr 'unsafe-inline'/.test(headers))fail('_headers: exceção de compatibilidade do scanner ausente');
 for(const page of pages){
