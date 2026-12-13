@@ -41,7 +41,7 @@ for (const [name, source] of [['checkout', checkout], ['checkout idempotency', i
   ok(!/sb_secret_/i.test(source), `${name}: referência a sb_secret_ apareceu no runtime público`);
   ok(!/auth\.users/i.test(source), `${name}: referência global a auth.users apareceu no runtime público`);
 }
-ok(page.includes(`connect-src 'self' ${PADOKA_ORIGIN} wss://${PADOKA_REF}.supabase.co`), 'pagamento: CSP não está presa ao host PADOKA');
+ok(page.includes(`connect-src 'self' https://challenges.cloudflare.com ${PADOKA_ORIGIN} wss://${PADOKA_REF}.supabase.co;`), 'pagamento: CSP deve permitir exclusivamente o backend PADOKA e o Turnstile');
 ok(!/https:\/\/[^\s"';]*\.supabase\.co/.test(page.replaceAll(PADOKA_ORIGIN, '')), 'pagamento: outro host Supabase apareceu na página pública');
 
 if (failures.length) {
