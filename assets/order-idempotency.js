@@ -66,6 +66,11 @@ async function sendOnce(){
   const p=pending.payload;let result;
   try{
     if(!isPadokaClient())throw new Error('PADOKA backend mismatch');
+    let token;
+    try{token=await window.PadokaHumanCheck();}catch(error){unlock();notice('Não foi possível concluir a verificação de segurança. Tente novamente.');return;}
+    if(!(await identityStillCurrent(requestUserId,epoch))){disableCheckout('Sua sessão mudou. Entre novamente.');return;}
+    const challenge=await sb.functions.invoke('padoka-checkout-human',{body:{requestId:pending.request_id,turnstileToken:token}});
+    if(challenge.error||challenge.data?.ok!==true){unlock();notice('Não foi possível validar a segurança do pedido. Tente novamente.');return;}
     result=await sb.rpc('padoka_create_order_once_v3',{
       p_request_id:pending.request_id,p_pickup_mode:p.mode,p_pickup_date:p.date,p_pickup_time:p.time,p_pickup_name:p.name,p_items:p.items,p_coupon_code:p.coupon_code,p_payment_method:p.payment_method
     });
