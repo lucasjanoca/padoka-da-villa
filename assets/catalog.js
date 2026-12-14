@@ -52,6 +52,7 @@ function refreshConsumers(){
 }
 function markUnavailable(){
   const empty=document.getElementById('empty');
+  if(empty)empty.setAttribute('role','status');
   if(empty){empty.textContent='Cardápio temporariamente indisponível. Tente novamente em instantes.';empty.classList.add('padoka-catalog-empty-visible')}
 }
 function showProvisionalNotice(){
@@ -87,11 +88,12 @@ async function load(){
     if(typeof window.PADOKA_RUNTIME?.getPublicConfig!=='function')throw new Error('Runtime PADOKA indisponível');
     const cfg=assertPublicConfig(await window.PADOKA_RUNTIME.getPublicConfig());
     const endpoint=`${PADOKA_ORIGIN}/rest/v1/padoka_products?select=id,name,category,price,is_demo,sort_order&active=eq.true&order=sort_order.asc`;
-    const response=await fetch(endpoint,{cache:'no-store',credentials:'omit',redirect:'error',headers:{apikey:cfg.publishableKey}});
+    const response=await fetch(endpoint,{cache:'no-store',credentials:'omit',redirect:'error',headers:{apikey:cfg.publishableKey},signal:AbortSignal.timeout(10000)});
     if(!response.ok)throw new Error('catalog unavailable');
     const contentType=String(response.headers.get('content-type')||'').toLowerCase();
     if(!contentType.includes('application/json'))throw new Error('catalog response invalid');
     const rows=await response.json();
+    if(!Array.isArray(rows))throw new Error('catalog response invalid');
     const merged=(Array.isArray(rows)?rows:[]).map(row=>{
       const id=safeId(row.id);if(!id)return null;
       const meta=visualById[id]||{};
@@ -108,8 +110,8 @@ async function load(){
   }catch(error){
     console.error('PADOKA catalog:',error);
     window.PADOKA_CATALOG_READY=false;
-    markUnavailable();
     refreshConsumers();
+    markUnavailable();
   }
 }
 showPublicDataNotice();
