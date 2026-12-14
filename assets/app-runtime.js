@@ -46,7 +46,7 @@
   async function refreshPublicConfig(){
     if(configRefresh)return configRefresh;
     configRefresh=(async()=>{
-      const response=await nativeFetch(PUBLIC_CONFIG_URL,{cache:'no-store',credentials:'omit',redirect:'error'});
+      const response=await nativeFetch(PUBLIC_CONFIG_URL,{cache:'no-store',credentials:'omit',redirect:'error',signal:AbortSignal.timeout(10000)});
       if(!response.ok)throw new Error('PADOKA public config unavailable');
       const contentType=String(response.headers.get('content-type')||'').toLowerCase();
       if(!contentType.includes('application/json'))throw new Error('PADOKA public config invalid content type');
