@@ -3,3 +3,5 @@
 :where(.checkout,.hero-links a,.modal-actions button,.choice){min-height:44px}
 button:disabled{cursor:not-allowed}
 @media(pointer:coarse){.qty button,.close,.add{min-width:44px;min-height:44px}}
+
+.padoka-browse-menu{margin-top:12px}
